@@ -1,0 +1,17 @@
+name: Mad-PK
+channels:
+  - defaults
+  - bioconda
+  - conda-forge
+dependencies:
+    - python>=3.14.*
+    - pip
+    - pandas
+    - numpy
+    - matplotlib
+    - scipy
+    - scikit-learn
+    - pymoo
+    - pip:
+      - varnaapi
+      - viennarna

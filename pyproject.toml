@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "Mad_PK"
+version = "1.0.0"
+requires-python = ">=3.14"
+dependencies = [
+    "pandas",
+    "numpy",
+    "matplotlib",
+    "scipy",
+    "scikit-learn",
+    "viennarna",
+    "pymoo",
+    "varnaapi",
+    "varna",
+]
+
+[project.scripts]
+Mad_PK = "Mad_PK.Mad_PK:main"
+
+[tool.setuptools.packages.find]
+include = ["Mad_PK*"]
