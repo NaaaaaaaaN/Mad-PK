@@ -630,7 +630,7 @@ def compute_e(RNAfold_best_pk, RNAfold_best_nopk, pk_constraint=None):
                         if bpid in [0, len(pk_mfe_bp)-1]:
                             RNAfold_best_pk[m][r]['estimate_mfe'] += dgmv*np.log(list(RNAfold_best_nopk[m]['shape'])[n]+1)+ dgbv
                         else:
-                            RNAfold_best_pk[m][r]['estimate_mfe'] += 2 * dgmv*np.log(list(RNAfold_best_nopk[m]['shape'])[n]+1)+ dgbv
+                            RNAfold_best_pk[m][r]['estimate_mfe'] += 2 * (dgmv*np.log(list(RNAfold_best_nopk[m]['shape'])[n]+1)+ dgbv)
             RNAfold_best_pk[m][r]['length'] = len(pk_mfe_bp) - len(nhc)
     for r in remove:
         for e in remove[r]:
