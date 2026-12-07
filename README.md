@@ -116,6 +116,7 @@ Mad_PK -data_folder input_data -noPK condition1 -PK condition2 -multireplicate F
 |---|---|---|
 | `-output_folder` | `results` | Path to the folder where output files will be saved. |
 | `-probe` | `SHAPE` | Probing reagent used in experiments. Options: `SHAPE`, `DMS`. |
+| `footprint_filter` | `False` | Set to `True` to consider only candidate pseudoknots that contain at least one nucleotide identified by footprinting analysis. |
 | `-dgm` | `1.8` | SHAPE slope (Deigan strategy). |
 | `-dgb` | `-0.6` | SHAPE intercept (Deigan strategy). |
 | `-diff_threshold` | `0.1` | Threshold on the absolute difference in reactivity values between conditions, used for footprinting analysis. |
@@ -133,10 +134,11 @@ Mad_PK -data_folder input_data -noPK condition1 -PK condition2 -multireplicate F
 ### Full usage reference
 
 ```
-usage: Mad_PK [-h] -data_folder DATA_FOLDER -noPK NOPK -PK PK [-output_folder OUTPUT_FOLDER] [-probe PROBE] [-dgm DGM] [-dgb DGB]
-              [-diff_threshold DIFF_THRESHOLD] [-corr_threshold CORR_THRESHOLD] [-figure FIGURE] [-min_helix MIN_HELIX]
+usage: Mad_PK [-h] -data_folder DATA_FOLDER -noPK NOPK -PK PK [-output_folder OUTPUT_FOLDER] [-probe PROBE] [-footprint_filter FOOTPRINT_FILTER]
+              [-dgm DGM] [-dgb DGB] [-diff_threshold DIFF_THRESHOLD] [-corr_threshold CORR_THRESHOLD] [-figure FIGURE] [-min_helix MIN_HELIX]
               [-data_clean DATA_CLEAN] [-multireplicate MULTIREPLICATE] [-maxbpspan MAXBPSPAN] [-temperature TEMPERATURE]
               [-pk_constraint PK_CONSTRAINT] [-energy_threshold ENERGY_THRESHOLD] [-pf_scale PF_SCALE]
+
 
 ```
 
