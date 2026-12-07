@@ -734,6 +734,14 @@ def finding_significant(best_data, PK, multireplicate=True, diff_best=None):
     return significant_regions
 
 
+def ft_filter(final_ptt_pk, significant):
+    filtered = {}
+    for f in final_ptt_pk:
+        footprint = {n for start, end in significant.get(f, []) for n in range(start, end + 1)}
+        filtered[f] = [ad_pk for ad_pk in final_ptt_pk[f] if any(n in footprint for helix in ad_pk for bp in helix for n in bp)]
+    return filtered
+
+
 def generate_output(final_result, significant, multireplicate=True, output_folder='results', figure=False):
     os.makedirs(f'./{output_folder}', exist_ok=True)
     for r in final_result:
@@ -760,7 +768,7 @@ def generate_output(final_result, significant, multireplicate=True, output_folde
                             f.write(f'{final_result[r][c][p]['pk_structure']}\n')
 
 
-def Mad_PK(data_folder, noPK, PK, output_folder='results', probe='SHAPE', dgm=dgmv, dgb=dgbv, diff_threshold=diff_thres, corr_threshold=0.6, data_clean=True, multireplicate=True, figure=False, min_helix=min_bp, maxbpspan=None, temperature=None, pk_constraint=None, energy_threshold=80, pf_scale=None):
+def Mad_PK(data_folder, noPK, PK, output_folder='results', probe='SHAPE', footprint_filter=False, dgm=dgmv, dgb=dgbv, diff_threshold=diff_thres, corr_threshold=0.6, data_clean=True, multireplicate=True, figure=False, min_helix=min_bp, maxbpspan=None, temperature=None, pk_constraint=None, energy_threshold=80, pf_scale=None):
     if multireplicate == True:
         data = load_data(data_folder, noPK, PK, probe=probe, data_clean=data_clean)
         agg_data = generate_agg_data(data, noPK, PK, probe=probe, diff_threshold=diff_threshold)
@@ -783,6 +791,8 @@ def Mad_PK(data_folder, noPK, PK, output_folder='results', probe='SHAPE', dgm=dg
         significant = finding_significant(best_data, PK, multireplicate=multireplicate, diff_best=diff_best)
         potential_pk = finding_potential_pk(best_data, PK, RNAfold_best_nopk, multireplicate=multireplicate, min_helix=min_helix, diff_best=diff_best, probe=probe)
     final_ptt_pk = final_potential_pk(potential_pk, RNAfold_best_nopk, min_helix=min_helix)
+    if footprint_filter == True:
+        final_ptt_pk = ft_filter(final_ptt_pk, significant)
     RNAfold_best_pk = get_RNAfold(best_data[PK], True, addpk=final_ptt_pk, dgm=dgm, dgb=dgb, maxbpspan=maxbpspan, temperature=temperature, pk_constraint=pk_constraint, pf_scale=pf_scale)
     RNAfold_best_pk_select1 = selection_step1(RNAfold_best_pk, RNAfold_best_nopk, probe=probe, pk_constraint=pk_constraint)
     RNAfold_best_pk_select1 = compute_e(RNAfold_best_pk_select1, RNAfold_best_nopk, pk_constraint=pk_constraint)
@@ -809,6 +819,8 @@ def main():
         help="Path to the folder where output files will be saved (default: results).")
     optional.add_argument("-probe", default="SHAPE", type=str,
         help="Probing reagent used in experiments. Options: 'SHAPE' or 'DMS' (default: SHAPE).")
+    optional.add_argument("-footprint_filter", default=False, type=lambda x: {"true": True, "false": False}[x.lower()],
+        help="Only consider candidate pseudoknots that contain at least one nucleotide identified by footprinting analysis (default: False).")
     optional.add_argument("-dgm", default=dgmv, type=float,
         help=f"SHAPE slope (Deigan strategy) (default: {dgmv}).")
     optional.add_argument("-dgb", default=dgbv, type=float,
@@ -817,13 +829,13 @@ def main():
         help=f"Threshold on the absolute difference in reactivity values between conditions, used for footprinting analysis (default: {diff_thres}).")
     optional.add_argument("-corr_threshold", default=0.6, type=float,
         help="Threshold for Spearman correlation used to verify data quality (default: 0.6).")
-    optional.add_argument("-figure", default=False, type=lambda x: x.lower() != "false",
+    optional.add_argument("-figure", default=False, type=lambda x: {"true": True, "false": False}[x.lower()],
         help="Whether figure generation is not required. Set to True if not (default: False).")
     optional.add_argument("-min_helix", default=min_bp, type=int,
         help=f"Minimum length of a pseudoknot (default: {min_bp}).")
-    optional.add_argument("-data_clean", default=True, type=lambda x: x.lower() != "false",
+    optional.add_argument("-data_clean", default=True, type=lambda x: {"true": True, "false": False}[x.lower()],
         help="Whether to clean the probing data. Set to False to disable (default: True).")
-    optional.add_argument("-multireplicate", default=True, type=lambda x: x.lower() != "false",
+    optional.add_argument("-multireplicate", default=True, type=lambda x: {"true": True, "false": False}[x.lower()],
         help="Whether replicate probing data is available. Set to False if not (default: True).")
     optional.add_argument("-maxbpspan", default=None, type=int,
         help="Maximum base pair span (default: None).")
@@ -844,6 +856,7 @@ def main():
         PK=args.PK,
         output_folder=args.output_folder,
         probe=args.probe,
+        footprint_filter=args.footprint_filter,
         dgm=args.dgm,
         dgb=args.dgb,
         diff_threshold = args.diff_threshold,
